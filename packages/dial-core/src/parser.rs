@@ -40,12 +40,19 @@ pub fn parse(text: &str) -> Result<Option<DialEnvelope>, DialError> {
     }))
 }
 
-/// Return the prose portions of a response — text outside any <dial> block (or, with no envelope, outside the
-/// span of its DIAL elements: bare_elements).
+/// Return the prose portions of a response — text outside any <dial> block and any element left beside one (or, with no
+/// envelope, outside the span of its DIAL elements: bare_elements).
 pub fn extract_prose(text: &str) -> String {
-    let re = re!(r"<dial[\s\S]*?</dial>");
-    if re.is_match(text) {
-        return re.replace_all(text, "").trim().to_string();
+    let pieces = pieces_of(text);
+    if pieces.iter().any(|p| p.enveloped) {
+        let mut prose = String::new();
+        let mut at = 0;
+        for p in &pieces {
+            prose.push_str(&text[at..p.start]);
+            at = p.end;
+        }
+        prose.push_str(&text[at..]);
+        return prose.trim().to_string();
     }
     match bare_elements(text) {
         Some((start, end)) => format!("{} {}", &text[..start], &text[end..]).trim().to_string(),
@@ -53,14 +60,92 @@ pub fn extract_prose(text: &str) -> String {
     }
 }
 
+/// A part of a reply that is DIAL: a <dial> envelope, or an element left outside one.
+struct Piece {
+    start: usize,
+    end: usize,
+    enveloped: bool,
+}
+
+/// A reply's envelopes, and the elements beside them, in order. What is quoted as code (`…`, ```…```) beside an envelope
+/// is said about DIAL, not said in it.
+fn pieces_of(text: &str) -> Vec<Piece> {
+    let envelope = re!(r#"(?s)<dial(?:\s(?:[^>"']|"[^"]*"|'[^']*')*)?>.*?</dial>"#);
+    let mut pieces = Vec::new();
+    let mut at = 0;
+    for m in envelope.find_iter(text) {
+        elements_beside(text, at, m.start(), &mut pieces);
+        pieces.push(Piece { start: m.start(), end: m.end(), enveloped: true });
+        at = m.end();
+    }
+    if !pieces.is_empty() {
+        elements_beside(text, at, text.len(), &mut pieces);
+    }
+    pieces
+}
+
+fn elements_beside(text: &str, from: usize, to: usize, pieces: &mut Vec<Piece>) {
+    // code, or an element's open (or self-closing) tag — whichever comes first
+    let next = re!(r#"(?s)```.*?```|`[^`\n]*`|<(dial-\w+)(?:[^>"']|"[^"]*"|'[^']*')*?(/?)>"#);
+    let mut at = from;
+    while let Some(cap) = next.captures(&text[at..to]) {
+        let m = cap.get(0).unwrap();
+        let (start, opened) = (at + m.start(), at + m.end());
+        at = opened;
+        let Some(tag) = cap.get(1) else { continue };
+        if &cap[2] != "/" {
+            let closing = format!("</{}>", tag.as_str());
+            let Some(i) = text[opened..to].find(&closing) else { continue };
+            at = opened + i + closing.len();
+        }
+        pieces.push(Piece { start, end: at, enveloped: false });
+    }
+}
+
 fn extract_dial_block(text: &str) -> Option<String> {
-    let re = re!(r"(?s)<dial[\s\S]*?</dial>");
-    if let Some(m) = re.find(text) {
-        return Some(m.as_str().to_string());
+    let pieces = pieces_of(text);
+    if let Some(first) = pieces.iter().find(|p| p.enveloped) {
+        let envelope = &text[first.start..first.end];
+        if pieces.len() == 1 && loose_words(inner_of(envelope)).is_none() {
+            return Some(envelope.to_string());
+        }
+        // a model's slips, forgiven: elements left outside the envelope (or in a second one) are read with those in it,
+        // and an envelope of words alone says them
+        let inner: Vec<String> = pieces
+            .iter()
+            .map(|p| {
+                let part = &text[p.start..p.end];
+                if !p.enveloped {
+                    return part.to_string();
+                }
+                let inner = inner_of(part);
+                match loose_words(inner) {
+                    Some(words) => format!("<dial-inform>{}</dial-inform>", words),
+                    None => inner.to_string(),
+                }
+            })
+            .collect();
+        let open = &envelope[..envelope.len() - "</dial>".len() - inner_of(envelope).len()];
+        return Some(format!("{}{}</dial>", open, inner.join("\n")));
     }
     // a reply whose DIAL elements came without their <dial> envelope (a model's slip): read as if enveloped — the
     // elements and their meaning unchanged, only the missing wrapper forgiven (one rule, here, for every surface)
     bare_elements(text).map(|(start, end)| format!("<dial>{}</dial>", &text[start..end]))
+}
+
+/// What is between an envelope's tags.
+fn inner_of(envelope: &str) -> &str {
+    let open = re!(r#"^<dial(?:[^>"']|"[^"]*"|'[^']*')*>"#).find(envelope).map_or(0, |m| m.end());
+    &envelope[open..envelope.len() - "</dial>".len()]
+}
+
+/// The words of an envelope that holds no element, not even a broken one.
+fn loose_words(inner: &str) -> Option<String> {
+    if inner.contains("<dial-") {
+        return None;
+    }
+    let words = re!(r"(?s)<!--.*?-->").replace_all(inner, "").trim().to_string();
+    Some(words).filter(|w| !w.is_empty())
 }
 
 /// With no <dial> envelope: where the reply's DIAL elements are — from the first <dial-…> element to the end of the
