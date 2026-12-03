@@ -124,3 +124,15 @@ export const STEP_NAME = { type: 'string', pattern: NAME.source, description: 'a
 /** How a list's step names what an earlier one made — said wherever a list is taken (examples: the domain's own). */
 export const refsHelp = (examples) => 'A step that makes something a later step works on is given a name ("as": "<name>"), and the later step '
     + `uses what it made: { "$ref": "<name>.<field>" }; { "$ref": "0.<field>" } is what was there before the list — ${examples}.`;
+
+/**
+ * A list of steps as one change — the schema every list is taken in (scene.apply's, board.apply's, a record's starting
+ * commands): each step a command, its payload, and a name for what it makes; the list's description is how a later
+ * step uses what an earlier one made, with the domain's own examples — so a list's rule is part of its schema,
+ * wherever the schema is read (an assistant's list, an MCP tool's input).
+ * @param {{ maxSteps: number, examples: string }} options
+ */
+export const commandList = ({ maxSteps, examples }) => ({
+    type: 'array', minItems: 1, maxItems: maxSteps, description: refsHelp(examples),
+    items: { type: 'object', properties: { command: { type: 'string', minLength: 1 }, payload: { type: 'object', additionalProperties: true }, as: STEP_NAME }, required: ['command'] },
+});

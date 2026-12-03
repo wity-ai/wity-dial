@@ -38,3 +38,31 @@ export namespace STEP_NAME {
     let description: string;
 }
 export function refsHelp(examples: any): string;
+export function commandList({ maxSteps, examples }: {
+    maxSteps: number;
+    examples: string;
+}): {
+    type: string;
+    minItems: number;
+    maxItems: number;
+    description: string;
+    items: {
+        type: string;
+        properties: {
+            command: {
+                type: string;
+                minLength: number;
+            };
+            payload: {
+                type: string;
+                additionalProperties: boolean;
+            };
+            as: {
+                type: string;
+                pattern: string;
+                description: string;
+            };
+        };
+        required: string[];
+    };
+};
