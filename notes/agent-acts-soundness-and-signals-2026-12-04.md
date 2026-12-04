@@ -69,8 +69,11 @@ its other readers. Only then signals; otherwise an agent with a signal could not
 
 ## Order of what is next
 
-1. Builder onto acts (reads and writes through `@wity-ai/automation` actions; its canvas, inspector, JSON editor and
-   assistant on acts). Checked: every agent opens, edits and saves the same exchange.
-2. Readers of `dialectics` counted (prod, read-only); the field derived for them, then retired.
+1. Builder onto acts — **done in code 2026-12-04** (agent-builder: `model/agent-acts.js`, saved through `setExchange`;
+   builder note "As built: the builder on acts"). Its details through `automationStore` still to move.
+2. Readers of `dialectics` counted (prod, read-only); the field derived for them, then retired. Known readers in
+   code: the agents list's act count (agent-builder `agents-directory.js`), dialectics' own `generateDialectics`/seeds
+   (writers), the template's `yields`. The derivation (`stepsFor`, dialectics pre-save) must stop refusing an exchange
+   steps cannot say (a signal) before signals land.
 3. Signals in dial-core (`any`, then `all by`), automation, the ideator's matching, the builder's input ports.
 4. Editing on the graph (builder design note, "Plan: editing on the graph").
