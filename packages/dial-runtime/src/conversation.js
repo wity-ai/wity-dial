@@ -4,7 +4,8 @@
  * Each turn: send [outcomes of the last turn] + the domain's context + the person's words → the agent replies in
  * DIAL → its elements are handled in order:
  *
- *   dial-inform / dial-acknowledge   → shown (onEvent 'inform')
+ *   dial-inform / dial-acknowledge   → shown (onEvent 'inform') — taken back ('withdrawn') when the reply was only an
+ *                                      attempt: every proposal in it invalid, nothing asked (shown.js isAttempt)
  *   dial-ask                         → the human answers; the answer goes back on the next turn (no answer → no turn)
  *   dial-suggest (+ its declare)     → a suggestion:
  *        unknown action / invalid payload → outcome 'invalid', never shown to the human
@@ -46,7 +47,7 @@
  */
 import { parse } from '@wity.ai/dial';
 import { outcomeReply } from './outcome.js';
-import { toldOutside, toldOf, askOf } from './shown.js';
+import { toldOutside, toldOf, askOf, isAttempt } from './shown.js';
 import { REPLY_AGAIN } from './conformance.js';
 import { LiveReply } from './live.js';
 
@@ -67,7 +68,8 @@ export class Conversation {
      * @param {{ agent, domain, human, onEvent?, timeoutMs?, maxTurns?, speaksDial?: () => boolean }} opts
      *   onEvent(event) — every step, for a surface to render and for transcripts:
      *     sent · reply-progress (the reply so far, as it comes) · reply · inform (act: 'inform' | 'acknowledge') · ask ·
- *     suggestion · outcome · no-reply · refused-again { turn, action, preview, hint? } · turn-limit
+     *     suggestion · outcome · withdrawn { turn } (what that turn told, taken back: it was only an attempt) · no-reply ·
+     *     refused-again { turn, action, preview, hint? } · turn-limit
      */
     constructor({ agent, domain, human, onEvent = () => {}, timeoutMs = 90_000, maxTurns = 8, speaksDial = () => true }) {
         for (const [name, value, method] of [['agent', agent, 'send'], ['human', human, 'decide'], ['domain', domain, 'run']]) {
@@ -121,7 +123,7 @@ export class Conversation {
             reply = await this.#conform(reply, turn);
             this.#onEvent({ type: 'reply', turn, text: reply });
 
-            const { outcomes: next, answer } = await this.#handle(reply, toldLive);
+            const { outcomes: next, answer } = await this.#handle(reply, toldLive, turn);
             allOutcomes.push(...next);
             outcomes = next;
             words = this.#pendingText ?? answer ?? null;
@@ -180,7 +182,7 @@ export class Conversation {
 
     // One reply's elements, in order → the outcomes to report and an ask's answer (if any). toldLive: what of it was
     // told as it came (live.js) — its leading told elements, in order — not told again.
-    async #handle(reply, toldLive = []) {
+    async #handle(reply, toldLive = [], turn) {
         const already = [...toldLive];
         // what is shown is decided in one place (shown.js) — live here, and when a reply is read back
         const envelope = await parse(reply);
@@ -215,6 +217,8 @@ export class Conversation {
                 outcomes.push(await this.#suggestion(el, payload ?? {}));
             }
         }
+        // only an attempt: what it told is taken back — the agent replies again, told why
+        if (isAttempt(elements, outcomes)) this.#onEvent({ type: 'withdrawn', turn });
         return { outcomes, answer };
     }
 

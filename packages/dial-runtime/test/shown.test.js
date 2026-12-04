@@ -92,3 +92,15 @@ test('nothing in, nothing shown', async () => {
     assert.deepEqual(await shownOf(''), []);
     assert.deepEqual(await shownOf(null), []);
 });
+
+test('read back, an attempt shows nothing; a reply that asks, or had a proposal go through, shows as before', async () => {
+    const { shownOf, isAttempt } = await import('../index.js');
+    const reply = '<dial><dial-inform>Done, it is set.</dial-inform><dial-suggest action="a">Set it?</dial-suggest><dial-declare context-key="x">{}</dial-declare></dial>';
+    assert.deepEqual(await shownOf(reply, [{ status: 'invalid' }]), []);
+    assert.equal((await shownOf(reply, [{ status: 'done' }])).length, 2);
+    assert.equal((await shownOf(reply, [])).length, 2, 'outcomes not known: shown as said');
+    const asks = '<dial><dial-ask>Which one?</dial-ask><dial-suggest action="a">Set it?</dial-suggest><dial-declare context-key="x">{}</dial-declare></dial>';
+    assert.equal((await shownOf(asks, [{ status: 'invalid' }])).length, 1);
+    assert.equal(isAttempt([{ type: 'dial-suggest' }, { type: 'dial-suggest' }], [{ status: 'invalid' }, { status: 'done' }]), false);
+    assert.equal(isAttempt([{ type: 'dial-inform', text: 'x' }], []), false, 'nothing proposed');
+});

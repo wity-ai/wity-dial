@@ -379,3 +379,19 @@ test('an agent that answers in prose by design is told as it is, and never asked
     assert.deepEqual(events.filter((e) => e.type === 'inform').map((e) => e.text), ['plain words']);
     assert.equal(events.some((e) => e.type === 'off-protocol'), false);
 });
+
+test('a reply that only proposed, every proposal invalid, is an attempt: what it told is taken back; one that also succeeds or asks is not', async () => {
+    const domain = notesDomain();
+    const agent = scriptedAgent([
+        dial("<dial-inform>I've added it.</dial-inform>", suggest('add-note', { text: '' })),
+        dial("<dial-inform>Added 'Fixed'.</dial-inform>", suggest('add-note', { text: 'Fixed' })),
+        dial('<dial-acknowledge>Done.</dial-acknowledge>'),
+    ]);
+    const events = [];
+    await new Conversation({ agent, domain, human: policyHuman('accept'), onEvent: (e) => events.push(e) }).say('add a note');
+    const withdrawn = events.filter((e) => e.type === 'withdrawn');
+    assert.deepEqual(withdrawn.map((e) => e.turn), [1], 'only the attempt');
+    const i = events.indexOf(withdrawn[0]);
+    assert.equal(events.slice(0, i).filter((e) => e.type === 'inform').at(-1).text, "I've added it.", 'after what it told');
+    assert.deepEqual(domain.notes, ['Fixed']);
+});

@@ -11,6 +11,11 @@
  *
  * Whatever else a reply carries — a declared value, a hand-over, a channel signal — is for the conversation, not the
  * person, and is not shown.
+ *
+ * A reply that only proposed, and whose every proposal was refused before it could be shown (invalid), was an attempt:
+ * the agent is told why and replies again, so what it said there — written as if its proposal had gone through — is not
+ * the person's (isAttempt). Read back, nothing of it is shown; live, what was told of it is taken back (Conversation's
+ * withdrawn event). A reply that also asks is the person's: they answer it.
  */
 import { parse, extractProse } from '@wity.ai/dial';
 
@@ -33,6 +38,16 @@ export function askOf(el) {
 }
 
 /**
+ * Whether a reply was an attempt (see above): it proposed, asked nothing, and every proposal was invalid.
+ * @param {{ type: string }[]} elements  the reply's DIAL elements
+ * @param {{ status: string }[]} outcomes  what became of its proposals, in the order proposed
+ */
+export function isAttempt(elements = [], outcomes = []) {
+    const proposed = elements.filter((el) => el.type === 'dial-suggest').length;
+    return proposed > 0 && !elements.some((el) => askOf(el)) && outcomes.length === proposed && outcomes.every((o) => o?.status === 'invalid');
+}
+
+/**
  * A reply as the person saw it, read back: what it told, asked and proposed, in order. Its proposals are paired with
  * what became of them (outcomes, in the order proposed — readOutcomes); an invalid one was never shown, so is not here.
  * One superseded is here: read back, one superseded before it was shown (the person had already written something
@@ -44,6 +59,7 @@ export async function shownOf(reply, outcomes = []) {
     const envelope = await parse(String(reply ?? ''));
     const shown = await toldOutside(reply, envelope);
     if (!envelope) return shown;
+    if (isAttempt(envelope.elements, outcomes)) return [];
     let nth = 0;
     for (const el of envelope.elements) {
         const said = toldOf(el) ?? askOf(el);

@@ -17,6 +17,16 @@ export function askOf(el: any): {
     options: any;
 };
 /**
+ * Whether a reply was an attempt (see above): it proposed, asked nothing, and every proposal was invalid.
+ * @param {{ type: string }[]} elements  the reply's DIAL elements
+ * @param {{ status: string }[]} outcomes  what became of its proposals, in the order proposed
+ */
+export function isAttempt(elements?: {
+    type: string;
+}[], outcomes?: {
+    status: string;
+}[]): boolean;
+/**
  * A reply as the person saw it, read back: what it told, asked and proposed, in order. Its proposals are paired with
  * what became of them (outcomes, in the order proposed — readOutcomes); an invalid one was never shown, so is not here.
  * One superseded is here: read back, one superseded before it was shown (the person had already written something

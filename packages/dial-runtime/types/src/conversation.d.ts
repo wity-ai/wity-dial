@@ -6,7 +6,8 @@ export class Conversation {
      * @param {{ agent, domain, human, onEvent?, timeoutMs?, maxTurns?, speaksDial?: () => boolean }} opts
      *   onEvent(event) — every step, for a surface to render and for transcripts:
      *     sent · reply-progress (the reply so far, as it comes) · reply · inform (act: 'inform' | 'acknowledge') · ask ·
- *     suggestion · outcome · no-reply · refused-again { turn, action, preview, hint? } · turn-limit
+     *     suggestion · outcome · withdrawn { turn } (what that turn told, taken back: it was only an attempt) · no-reply ·
+     *     refused-again { turn, action, preview, hint? } · turn-limit
      */
     constructor({ agent, domain, human, onEvent, timeoutMs, maxTurns, speaksDial }: {
         agent: any;
