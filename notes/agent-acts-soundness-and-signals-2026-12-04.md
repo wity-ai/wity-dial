@@ -77,7 +77,13 @@ its other readers. Only then signals; otherwise an agent with a signal could not
    automation actions (`agent.read`/edits: before, an agent with steps and no exchange read as no acts and an edit wrote
    over its steps), the builder (open + agents-list count) and the launcher's How it works (wity-agent-studio c678b04;
    kind from the act, no longer guessed from words). Not deployed: ideator eef8317, builder + launcher c678b04.
-   Remaining in code: dialectics' own `generateDialectics`/seeds (writers), the template's `yields`. The derivation (`stepsFor`, dialectics pre-save) must stop refusing an exchange
+   Remaining in code: dialectics' own `generateDialectics`/seeds (writers), the template's `yields`.
+   **Prod count 2026-12-04 (user, read-only): 0 agents and 0 runs with steps and no exchange** — the refusal by name
+   regresses nothing. **Decision:** the dialectics derivation (`stepsFor` in pre-save) is changed together with signals,
+   not before. Today it refuses only what a run cannot perform either (env other than board, a limit other than runs, an
+   unknown unit); dropping that refusal alone would let such acts be saved silently. With signals: those checks move into
+   `actsProblems` (refused at save and at publish, in one wording), steps become a projection that is left empty when
+   it cannot say the acts, and `yields` is read from the acts (`madeBy`), not from steps. The derivation (`stepsFor`, dialectics pre-save) must stop refusing an exchange
    steps cannot say (a signal) before signals land.
 3. Signals in dial-core (`any`, then `all by`), automation, the ideator's matching, the builder's input ports.
 4. Editing on the graph (builder design note, "Plan: editing on the graph").
