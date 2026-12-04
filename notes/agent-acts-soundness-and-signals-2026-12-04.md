@@ -71,9 +71,13 @@ its other readers. Only then signals; otherwise an agent with a signal could not
 
 1. Builder onto acts — **done in code 2026-12-04** (agent-builder: `model/agent-acts.js`, saved through `setExchange`;
    builder note "As built: the builder on acts"). Its details through `automationStore` still to move.
-2. Readers of `dialectics` counted (prod, read-only); the field derived for them, then retired. Known readers in
-   code: the agents list's act count (agent-builder `agents-directory.js`), dialectics' own `generateDialectics`/seeds
-   (writers), the template's `yields`. The derivation (`stepsFor`, dialectics pre-save) must stop refusing an exchange
+2. Readers of `dialectics` counted (prod, read-only); the field derived for them, then retired. **Readers moved
+   2026-12-04:** one reading of a stored agent's acts, automation 0.12.7 `actsOfAgent(record)` (its exchange; steps
+   with no exchange refused by name, the run's rule), used by the ideator (eef8317, its `actsOfRecord` removed), the
+   automation actions (`agent.read`/edits: before, an agent with steps and no exchange read as no acts and an edit wrote
+   over its steps), the builder (open + agents-list count) and the launcher's How it works (wity-agent-studio c678b04;
+   kind from the act, no longer guessed from words). Not deployed: ideator eef8317, builder + launcher c678b04.
+   Remaining in code: dialectics' own `generateDialectics`/seeds (writers), the template's `yields`. The derivation (`stepsFor`, dialectics pre-save) must stop refusing an exchange
    steps cannot say (a signal) before signals land.
 3. Signals in dial-core (`any`, then `all by`), automation, the ideator's matching, the builder's input ports.
 4. Editing on the graph (builder design note, "Plan: editing on the graph").
