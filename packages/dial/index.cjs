@@ -5,6 +5,7 @@
 'use strict';
 
 const { parse, extractProse, serialize, conditionOf } = require('./src/parse.cjs');
+const { signalEvents, signalHolds } = require('./src/signal.cjs');
 
 class DialSession {
   #declared = {};
@@ -48,7 +49,7 @@ class DialRouter {
         const el = elements[i];
         const k  = key(el, i);
         if (processed.has(k)) continue;
-        if (el.observe && !yielded.has(el.observe)) continue;
+        if (el.observe && !signalHolds(el.observe, (n) => yielded.has(n))) continue;
 
         const handler = this.#handlers.get(el.type);
         if (handler) await handler(el, ctx);
@@ -86,4 +87,4 @@ async function runStepGraph(steps, executor, initialYielded = new Set()) {
   return { results, yielded };
 }
 
-module.exports = { parse, extractProse, serialize, conditionOf, DialSession, DialRouter, runStepGraph };
+module.exports = { parse, extractProse, serialize, conditionOf, signalEvents, signalHolds, DialSession, DialRouter, runStepGraph };

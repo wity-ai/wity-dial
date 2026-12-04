@@ -35,10 +35,13 @@ export interface DialYield {
   model?: string | null;
 }
 
+/** What an act waits for: an event (a name — `observe="…"`) or several composed (`<dial-observe>`). */
+export type DialSignal = string | { any: DialSignal[] } | { all: DialSignal[]; by: string };
+
 export interface DialElementNode {
   type: string;
   id?: string | null;
-  observe?: string | null;
+  observe?: DialSignal | null;
   yield?: string[] | null;
   /** What some of its yields are, by name (each a name in `yield`); none: names only. */
   yieldOf?: Record<string, DialYield> | null;
@@ -128,6 +131,10 @@ export function parse(text: string): DialEnvelope | null;
 export function extractProse(text: string): string;
 export function serialize(envelope: DialEnvelope | Omit<DialEnvelope, 'raw'>): string;
 export function conditionOf(until: string): DialCondition;
+/** The names a signal waits on, each once, in order (`by` is not one). */
+export function signalEvents(signal: DialSignal | null | undefined): string[];
+/** Whether a signal holds, given whether each name was yielded (for an `all`, from one item of its `by`). */
+export function signalHolds(signal: DialSignal, yielded: (name: string) => boolean): boolean;
 
 /** An act's condition of satisfaction: done once performed `atLeast` times. */
 export interface DialCondition {

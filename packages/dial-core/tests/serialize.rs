@@ -52,7 +52,7 @@ fn every_kind_of_act_is_written_and_read_back_the_same() {
 fn any_words_are_carried_exactly_in_text_attributes_and_payloads() {
     let mut env = parse(r#"<dial><dial-execute id="x"><step env="board" action="contemplate" label="l">c</step></dial-execute><dial-inform>t<dial-payload>{"k":"v"}</dial-payload></dial-inform></dial>"#).unwrap().unwrap();
     if let DialElement::Execute(e) = &mut env.elements[0] {
-        e.base.observe = Some(HOSTILE.into());
+        e.base.observe = Some(dial_core::Signal::Event(HOSTILE.into()));
         e.steps[0].command = HOSTILE.into();
         e.steps[0].label = Some(HOSTILE.into());
     }
@@ -62,7 +62,7 @@ fn any_words_are_carried_exactly_in_text_attributes_and_payloads() {
     }
     let back = parse(&serialize(&env)).unwrap().unwrap();
     let DialElement::Execute(e) = &back.elements[0] else { panic!() };
-    assert_eq!(e.base.observe.as_deref(), Some(HOSTILE));
+    assert_eq!(e.base.observe.as_ref().and_then(|s| s.as_event()), Some(HOSTILE));
     assert_eq!(e.steps[0].command, HOSTILE);
     assert_eq!(e.steps[0].label.as_deref(), Some(HOSTILE));
     let DialElement::Inform(i) = &back.elements[1] else { panic!() };

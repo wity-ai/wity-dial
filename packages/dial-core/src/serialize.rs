@@ -32,7 +32,7 @@ fn base_attrs(out: &mut String, b: &ElementBase) {
     push_attr(out, "id", b.id.as_deref());
     push_attr(out, "by", b.by.as_deref());
     push_attr(out, "addressed-to", b.addressed_to.as_deref());
-    push_attr(out, "observe", b.observe.as_deref());
+    push_attr(out, "observe", b.observe.as_ref().and_then(|s| s.as_event()));
     push_attr(out, "yield", b.r#yield.as_ref().map(|y| y.join(" ")).as_deref());
     push_attr(out, "until", b.until.as_deref());
     push_attr(out, "unit", b.unit.as_deref());
@@ -40,6 +40,18 @@ fn base_attrs(out: &mut String, b: &ElementBase) {
 
 /// What it says of its yields — a `<dial-yield/>` each, in the order it yields them.
 fn yields(b: &ElementBase) -> String {
+    observed(b) + &yields_said(b)
+}
+
+/// What it waits for, when it is more than one event: `<dial-observe>`, before anything else in it.
+fn observed(b: &ElementBase) -> String {
+    match b.observe.as_ref() {
+        Some(s) if s.as_event().is_none() => format!("<dial-observe>{}</dial-observe>", s.to_xml()),
+        _ => String::new(),
+    }
+}
+
+fn yields_said(b: &ElementBase) -> String {
     let (Some(names), Some(of)) = (b.r#yield.as_ref(), b.yield_of.as_ref()) else { return String::new() };
     names.iter().filter_map(|n| of.get(n).map(|y| {
         let mut a = String::new();

@@ -227,10 +227,13 @@ fn parse_element(tag: &str, attrs: &str, inner: &str) -> Result<Option<DialEleme
     let yield_of = parse_yields(inner, attr(attrs, "id").as_deref(), r#yield.as_deref().unwrap_or(&[]))?;
     // what it says of its yields is not its words
     let stripped = re!(r#"<dial-yield(?:[^>"']|"[^"]*"|'[^']*')*?/>"#).replace_all(inner, "").to_string();
+    // what it waits for, said at length, is not its words either
+    let observe = observe_of(attrs, &stripped)?;
+    let stripped = re!(r"(?s)<dial-observe\s*>.*?</dial-observe\s*>").replace_all(&stripped, "").to_string();
     let inner = stripped.as_str();
     let base = ElementBase {
         id: attr(attrs, "id"),
-        observe: attr(attrs, "observe"),
+        observe,
         r#yield,
         yield_of,
         addressed_to: attr(attrs, "addressed-to"),
@@ -304,6 +307,21 @@ fn parse_element(tag: &str, attrs: &str, inner: &str) -> Result<Option<DialEleme
     };
 
     Ok(Some(el))
+}
+
+/// What an act waits for: its `observe` (an event), or its `<dial-observe>` (`signal`) — never both; one that is not
+/// a signal is refused by name.
+fn observe_of(attrs: &str, inner: &str) -> Result<Option<crate::signal::Signal>, DialError> {
+    let act = attr(attrs, "id").map(|i| format!("Act '{}'", i)).unwrap_or_else(|| "An act".into());
+    let said: Vec<_> = re!(r"(?s)<dial-observe\s*>(.*?)</dial-observe\s*>").captures_iter(inner).map(|c| c[1].to_string()).collect();
+    let short = attr(attrs, "observe").map(|o| o.trim().to_string()).filter(|o| !o.is_empty());
+    match (short, said.as_slice()) {
+        (_, [_, _, ..]) => Err(DialError::Parse(format!("{act}: dial-observe said twice"))),
+        (Some(_), [_]) => Err(DialError::Parse(format!("{act}: what it waits for is said once (observe, or dial-observe)"))),
+        (Some(o), []) => Ok(Some(crate::signal::Signal::Event(o))),
+        (None, [x]) => crate::signal::signal_of_xml(x).map(Some).map_err(|e| DialError::Parse(format!("{act}: {e}"))),
+        (None, []) => Ok(None),
+    }
 }
 
 /// An act's `<dial-yield name="…" …/>` elements, by name — each a name the act yields, said once.

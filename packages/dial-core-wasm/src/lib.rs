@@ -23,6 +23,13 @@ pub fn dial_serialize(envelope_json: &str) -> Result<String, JsValue> {
     let mut v: serde_json::Value = serde_json::from_str(envelope_json).map_err(|e| JsValue::from_str(&e.to_string()))?;
     if let Some(o) = v.as_object_mut() { o.entry("raw").or_insert(serde_json::Value::String(String::new())); }
     let envelope: DialEnvelope = serde_json::from_value(v).map_err(|e| JsValue::from_str(&e.to_string()))?;
+    // what an act waits for is written only as one DIAL reads back (signal::Signal::check)
+    for (i, el) in envelope.elements.iter().enumerate() {
+        if let Some(Err(e)) = el.observe().filter(|s| s.as_event().is_none()).map(|s| s.check()) {
+            let act = el.id().map(|id| format!("Act '{id}'")).unwrap_or_else(|| format!("Act {}", i + 1));
+            return Err(JsValue::from_str(&format!("{act}: {e}")));
+        }
+    }
     Ok(serialize(&envelope))
 }
 

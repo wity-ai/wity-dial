@@ -23,5 +23,6 @@
  */
 
 export { parse, extractProse, serialize, conditionOf, initDial } from './src/parse.browser.js';
+export { signalEvents, signalHolds }   from './src/signal.js';
 export { DialSession }                   from './src/DialSession.js';
 export { DialRouter, runStepGraph }      from './src/DialRouter.js';

@@ -78,16 +78,17 @@ impl DialElement {
         }
     }
 
-    pub fn observe(&self) -> Option<&str> {
+    /// What it waits for (`signal::Signal`).
+    pub fn observe(&self) -> Option<&crate::signal::Signal> {
         match self {
-            DialElement::Inform(e)      => e.base.observe.as_deref(),
-            DialElement::Ask(e)         => e.base.observe.as_deref(),
-            DialElement::Execute(e)     => e.base.observe.as_deref(),
-            DialElement::Suggest(e)     => e.base.observe.as_deref(),
-            DialElement::Declare(e)     => e.base.observe.as_deref(),
-            DialElement::Acknowledge(e) => e.base.observe.as_deref(),
-            DialElement::Delegate(e)    => e.base.observe.as_deref(),
-            DialElement::Phatic(e)      => e.base.observe.as_deref(),
+            DialElement::Inform(e)      => e.base.observe.as_ref(),
+            DialElement::Ask(e)         => e.base.observe.as_ref(),
+            DialElement::Execute(e)     => e.base.observe.as_ref(),
+            DialElement::Suggest(e)     => e.base.observe.as_ref(),
+            DialElement::Declare(e)     => e.base.observe.as_ref(),
+            DialElement::Acknowledge(e) => e.base.observe.as_ref(),
+            DialElement::Delegate(e)    => e.base.observe.as_ref(),
+            DialElement::Phatic(e)      => e.base.observe.as_ref(),
         }
     }
 
@@ -109,7 +110,8 @@ impl DialElement {
 #[serde(rename_all = "camelCase")]
 pub struct ElementBase {
     pub id: Option<String>,
-    pub observe: Option<String>,
+    /// What it waits for: an event (written `observe="name"`) or several composed (`<dial-observe>`) — `signal`.
+    pub observe: Option<crate::signal::Signal>,
     #[serde(rename = "yield")]
     pub r#yield: Option<Vec<String>>,
     /// What some of its yields are, beyond their names — by name; each a name in `yield`. None: names only.

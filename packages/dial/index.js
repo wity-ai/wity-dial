@@ -7,6 +7,7 @@
  *   extractProse(text)   — return prose portions (text outside any <dial> block)
  *   serialize(envelope)  — an envelope written as DIAL text (parse reads it back the same)
  *   conditionOf(until)   — an act's `until` read as its condition, or an Error
+ *   signalEvents(observe) — the names an act's signal waits on; signalHolds(observe, yielded) — whether it holds
  *
  *   DialSession          — per-session context: declared facts + rolling execution results
  *   DialRouter           — handler-based element dispatcher with observe/yield dependency graph
@@ -36,5 +37,6 @@
  */
 
 export { parse, extractProse, serialize, conditionOf } from './src/parse.js';
+export { signalEvents, signalHolds }   from './src/signal.js';
 export { DialSession }                   from './src/DialSession.js';
 export { DialRouter, runStepGraph }      from './src/DialRouter.js';

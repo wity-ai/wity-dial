@@ -24,7 +24,8 @@ All DIAL elements share this base set:
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `id` | string | auto | Unique element identifier within this envelope |
-| `observe` | string | — | Event or condition required before this element activates; empty = activates immediately |
+| `observe` | string | — | The event (a name another element yields) this element waits for; empty = activates immediately. The short form of `<dial-observe>` |
+| `<dial-observe>` | child | — | What it waits for when it is more than one event — one signal: `<event name="…"/>`; `<any>` (whenever one of them is yielded); `<all by="…">` (once each of them has been yielded from the same item of `by`: per chapter, images and voice). `any` and `all` hold two or more and compose. Never with `observe`. Read as `observe`: an event is its name; `{ "any": [...] }`, `{ "all": [...], "by": name }`. A form DIAL does not read (`count`, `not`, `where` are not yet) is refused by name. `signalEvents` / `signalHolds` (`@wity.ai/dial`) walk it |
 | `yield` | string | — | Space-separated event names emitted when this element is resolved |
 | `addressed-to` | string | — | Target actor id; omit = broadcast to all participants |
 | `by` | string | system | The role that performs the act. A blueprint names roles (`author`, `reviewer`, `initiator`…); each is bound to a person, an agent or the system when a session starts, so one blueprint runs agentic, human or mixed unchanged |
@@ -36,6 +37,15 @@ All DIAL elements share this base set:
 Writing DIAL: words and attribute values carry any text — `&amp;`, `&lt;`, `&gt;`, `&quot;`, `&apos;` and numeric references are read back to their characters; a value may hold the other kind of quote (`label="Ollie's"`) and a `>` (`until="runs >= 3"`). `serialize` (`@wity.ai/dial`) writes an envelope that `parse` reads back the same.
 
 The `observe`/`yield` model is inherited directly from WUCE. Within a single envelope, elements with no `observe` activate in parallel; elements with `observe` wait for the named yield from another element.
+
+```xml
+<dial-execute id="assemble" yield="cut">
+  <dial-observe><all by="chapter"><event name="images"/><event name="voice"/></all></dial-observe>
+  <step env="board" action="contemplate">Put each chapter's images to its voice</step>
+</dial-execute>
+```
+
+The `DialRouter` has no items: there an `all` holds once each of its events has been yielded.
 
 ---
 

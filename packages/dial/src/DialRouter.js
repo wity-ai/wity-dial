@@ -1,4 +1,5 @@
 // DialRouter — handler-based DIAL element dispatcher.
+import { signalHolds } from './signal.js';
 //
 // Runs the outer observe/yield dependency graph across elements in a DialEnvelope.
 // Handlers are registered per element type; each receives (element, ctx).
@@ -56,7 +57,7 @@ export class DialRouter {
         const el = elements[i];
         const k  = key(el, i);
         if (processed.has(k)) continue;
-        if (el.observe && !yielded.has(el.observe)) continue;
+        if (el.observe && !signalHolds(el.observe, (n) => yielded.has(n))) continue;
 
         const handler = this.#handlers.get(el.type);
         if (handler) await handler(el, ctx);
