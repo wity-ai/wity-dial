@@ -33,7 +33,8 @@
  *
  * An agent that streams its reply — send(message, { onProgress }), onProgress(the reply so far) — has what of it is
  * whole told as it comes (live.js): its leading informs and acknowledgements, each once; the rest when it is whole,
- * as always. An agent that does not stream is as before.
+ * as always — with the words of the one being written (writing) and each proposal being drafted (drafting) told
+ * before it is whole. An agent that does not stream is as before.
  *
  * Runs wherever the parser does: in Node its parse() is synchronous, in a browser it returns a promise (the
  * WebAssembly loads on first use) — both are awaited.
@@ -67,7 +68,9 @@ export class Conversation {
     /**
      * @param {{ agent, domain, human, onEvent?, timeoutMs?, maxTurns?, speaksDial?: () => boolean }} opts
      *   onEvent(event) — every step, for a surface to render and for transcripts:
-     *     sent · reply-progress (the reply so far, as it comes) · reply · inform (act: 'inform' | 'acknowledge') · ask ·
+     *     sent · reply-progress (the reply so far, as it comes) · writing { turn, text, act } (what is being told, so
+     *     far) · drafting { turn, action, text } (a proposal being prepared — not yet the proposal) · reply · inform
+     *     (act: 'inform' | 'acknowledge') · ask ·
      *     suggestion · outcome · withdrawn { turn } (what that turn told, taken back: it was only an attempt) · no-reply ·
      *     refused-again { turn, action, preview, hint? } · turn-limit
      */
