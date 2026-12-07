@@ -46,3 +46,16 @@ test('the router performs an act on any of what it waits for', async () => {
   await router.route(env, new DialSession());
   assert.deepEqual(done, ['draft', 'assemble']);
 });
+
+test('signal.js (ES modules, the browser too) and signal.cjs (require) answer the same, and signal.js loads nothing CommonJS', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const esm = await import('../src/signal.js');
+  const req = createRequire(import.meta.url)('../src/signal.cjs');
+  const signals = ['a', { any: ['a', 'b', 'a'] }, { all: ['a', { any: ['b', 'c'] }], by: 'x' }, '', null, { any: [] }];
+  const yielded = new Set(['a', 'c']);
+  for (const s of signals) {
+    assert.deepEqual(esm.signalEvents(s), req.signalEvents(s));
+    assert.equal(esm.signalHolds(s, (n) => yielded.has(n)), req.signalHolds(s, (n) => yielded.has(n)));
+  }
+  assert.doesNotMatch(await readFile(new URL('../src/signal.js', import.meta.url), 'utf8'), /^\s*import\b|require\(/m);
+});
