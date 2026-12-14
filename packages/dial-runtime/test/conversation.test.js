@@ -395,3 +395,21 @@ test('a reply that only proposed, every proposal invalid, is an attempt: what it
     assert.equal(events.slice(0, i).filter((e) => e.type === 'inform').at(-1).text, "I've added it.", 'after what it told');
     assert.deepEqual(domain.notes, ['Fixed']);
 });
+
+test('an action that costs credits (pays) runs paid from the wallet the person chose with their decision; one that does not, as proposed', async () => {
+    const ran = [];
+    const domain = {
+        actions: { 'media.make': { mutates: true, pays: true }, 'note.add': { mutates: true } },
+        validate: async () => ({ ok: true }), preview: (a) => a, run: async (a, p) => { ran.push([a, p]); return {}; },
+    };
+    const turn = (action, payload) => `<dial><dial-suggest action="${action}">?</dial-suggest><dial-declare context-key="s">${JSON.stringify(payload)}</dial-declare></dial>`;
+    let n = 0;
+    const replies = [turn('media.make', { prompt: 'kite' }), '<dial><dial-inform>ok</dial-inform></dial>', turn('note.add', { text: 'x' }), '<dial><dial-inform>ok</dial-inform></dial>',
+        turn('media.make', { prompt: 'kite', payFrom: 'own' }), '<dial><dial-inform>ok</dial-inform></dial>'];
+    const c = new Conversation({ agent: { send: async () => replies[n++] }, domain, human: { decide: async () => ({ accept: true, payFrom: { channel: 'ch1' } }) } });
+    await c.say('make it'); await c.say('note'); await c.say('again');
+    assert.deepEqual(ran, [['media.make', { prompt: 'kite', payFrom: { channel: 'ch1' } }], ['note.add', { text: 'x' }], ['media.make', { prompt: 'kite', payFrom: { channel: 'ch1' } }]]);
+    const none = new Conversation({ agent: { send: async () => [turn('media.make', { prompt: 'k', payFrom: 'own' }), '<dial><dial-inform>ok</dial-inform></dial>'][none.n = (none.n ?? 0) + 1, none.n - 1] }, domain, human: { decide: async () => ({ accept: true }) } });
+    ran.length = 0; await none.say('go');
+    assert.deepEqual(ran, [['media.make', { prompt: 'k', payFrom: 'own' }]], 'none chosen: as proposed');
+});

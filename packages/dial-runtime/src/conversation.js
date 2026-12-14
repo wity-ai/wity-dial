@@ -40,7 +40,8 @@
  * WebAssembly loads on first use) — both are awaited.
  *
  * Domain — the vocabulary this conversation acts on:
- *   actions:  { [name]: { mutates: boolean, destructive?: boolean, handoff?: boolean } }
+ *   actions:  { [name]: { mutates: boolean, destructive?: boolean, handoff?: boolean, pays?: boolean } } — pays: it costs
+ *             credits, run paid from the wallet the person chose with their decision ({ accept, payFrom })
  *   validate(action, payload) → { ok: true } | { ok: false, code, field?, hint }
  *   preview(action, payload)  → short human text, e.g. "Add 'Strong brand' to Strengths" — or a promise of it
  *   run(action, payload)      → result (may be async); throws on failure — { message, code?, field?, hint? }
@@ -264,9 +265,9 @@ export class Conversation {
                 }
                 current = decision.edit;
                 suggestion.preview = await this.#preview(action, current);
-                return this.#run(action, current, outcome, { edited: true });
+                return this.#run(action, paidAs(current, decision, spec), outcome, { edited: true });
             }
-            if (decision?.accept) return this.#run(action, current, outcome);
+            if (decision?.accept) return this.#run(action, paidAs(current, decision, spec), outcome);
             throw new Error(`Conversation: the human's decision must be accept, dismiss, edit or say — got ${JSON.stringify(decision)}`);
         }
     }
@@ -284,6 +285,14 @@ export class Conversation {
     async #preview(action, payload) {
         try { return (await this.#domain.preview?.(action, payload)) || action; } catch { return action; }
     }
+}
+
+/**
+ * What is run once the person decides: an action that costs credits (its spec's pays) paid from the wallet they chose
+ * with their decision (payFrom), over any the proposal named; none chosen — as proposed. Any other action as it was.
+ */
+function paidAs(payload, decision, spec) {
+    return spec?.pays && decision?.payFrom ? { ...(payload ?? {}), payFrom: decision.payFrom } : payload;
 }
 
 /**
