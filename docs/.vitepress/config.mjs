@@ -106,7 +106,6 @@ export default defineConfig({
           { text: 'wity.ai',          link: 'https://www.wity.ai' },
           { text: 'wity-graph',       link: 'https://www.wity.ai/stack/knowledge-graph/' },
           { text: 'wity-scene',       link: 'https://www.wity.ai/stack/scene-graph/' },
-          { text: 'WUCE spec v2.3',   link: 'https://www.jity.ai/academy/en/products/wity/concepts/wity-universal-command-envelope-wuce-spec-v2-3' },
         ],
       },
     ],
@@ -129,7 +128,6 @@ export default defineConfig({
           { text: '↗ wity.ai',        link: 'https://www.wity.ai' },
           { text: '↗ wity-graph',     link: 'https://www.wity.ai/stack/knowledge-graph/' },
           { text: '↗ wity-scene',     link: 'https://www.wity.ai/stack/scene-graph/' },
-          { text: '↗ WUCE spec v2.3', link: 'https://www.jity.ai/academy/en/products/wity/concepts/wity-universal-command-envelope-wuce-spec-v2-3' },
         ],
       },
     ],
@@ -139,7 +137,7 @@ export default defineConfig({
     ],
 
     footer: {
-      message: 'Part of the <a href="https://www.wity.ai">Wity AI</a> open-source stack · <a href="https://www.wity.ai/stack/knowledge-graph/">wity-graph</a> · <a href="https://www.wity.ai/stack/scene-graph/">wity-scene</a> · <a href="https://www.jity.ai/academy/en/products/wity/concepts/wity-universal-command-envelope-wuce-spec-v2-3">WUCE spec</a>',
+      message: 'Part of the <a href="https://www.wity.ai">Wity AI</a> open-source stack · <a href="https://www.wity.ai/stack/knowledge-graph/">wity-graph</a> · <a href="https://www.wity.ai/stack/scene-graph/">wity-scene</a> · <a href="https://www.wity.ai/stack/dial/guide/wuce-relation">Relation to WUCE</a>',
       copyright: '© 2026 Wity AI',
     },
   },

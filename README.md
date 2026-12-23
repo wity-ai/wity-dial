@@ -82,7 +82,7 @@ For AI coding agents: [llms.txt](https://www.wity.ai/stack/dial/llms.txt) · [ll
 
 - [wity-graph](https://www.wity.ai/stack/knowledge-graph/) — headless directed graph library
 - [wity-scene](https://www.wity.ai/stack/scene-graph/) — headless XML scene-graph library
-- [WUCE spec v2.3](https://www.jity.ai/academy/en/products/wity/concepts/wity-universal-command-envelope-wuce-spec-v2-3) — predecessor execution protocol
+- [Relation to WUCE](https://www.wity.ai/stack/dial/guide/wuce-relation) — DIAL's predecessor execution protocol, v2.3, and how it lives on in `<dial-execute>`
 
 ---
 
