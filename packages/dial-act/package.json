@@ -1,0 +1,16 @@
+{
+  "name": "@wity.ai/dial-act",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An act — what an actor did, at a time, about elements of a graph (DIAL's performatives) — and streams of them: merged, taken up to a time. The unit a board's history, a scripted reveal and presence are made of. Pure, no dependencies.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./types/index.d.ts",
+  "exports": { ".": { "types": "./types/index.d.ts", "default": "./index.js" } },
+  "scripts": {
+    "test": "node --test test/",
+    "types": "tsc index.js --allowJs --declaration --emitDeclarationOnly --skipLibCheck --target es2022 --module nodenext --moduleResolution nodenext --outDir types"
+  },
+  "devDependencies": { "typescript": "^5.6.3" },
+  "license": "MIT"
+}
