@@ -1,8 +1,8 @@
 {
   "name": "@wity.ai/dial-act",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "An act — what an actor did, at a time, about elements of a graph (DIAL's performatives) — and streams of them: merged, taken up to a time. The unit a board's history, a scripted reveal and presence are made of. Pure, no dependencies.",
+  "description": "An act — what an actor did, at a time, about elements of a graph (DIAL's performatives) — and streams of them: merged, taken up to a time. A board's history is its acts; events on a graph name the act that caused them (cause). Pure, no dependencies.",
   "type": "module",
   "main": "./index.js",
   "types": "./types/index.d.ts",

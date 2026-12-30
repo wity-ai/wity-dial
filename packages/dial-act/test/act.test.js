@@ -13,7 +13,8 @@ test('DIAL\'s performatives, and who may act', () => {
 test('checkAct: an act as it should be passes; each wrong part is said', () => {
     assert.equal(checkAct(exec(1)), null);
     assert.equal(checkAct({ performative: 'declare', actor: null, t: 0, about: [], payload: { doc: {} } }), null, 'no actor known');
-    assert.equal(checkAct({ performative: 'phatic', actor: me, t: 5, about: ['c1'], payload: { x: 1, y: 2 } }), null);
+    assert.equal(checkAct({ ...exec(1), id: 'a-1' }), null, 'kept: its id');
+    assert.match(checkAct({ ...exec(1), id: 7 }), /id/);
     assert.match(checkAct(null), /object/);
     assert.match(checkAct({ ...exec(1), performative: 'shout' }), /performative/);
     assert.match(checkAct({ ...exec(1), actor: { kind: 'ghost', id: 'x' } }), /actor.kind/);
